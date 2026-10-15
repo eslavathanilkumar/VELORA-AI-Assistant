@@ -1,4 +1,4 @@
-﻿
+
 "use strict";
 
 const elements = {
@@ -443,24 +443,94 @@ function setSendingState(sending) {
     }
 }
 
+let veloraPreferredSpeechVoice = null;
+
+function selectVeloraSpeechVoice() {
+    if (!("speechSynthesis" in window)) {
+        return null;
+    }
+
+    const voices = window.speechSynthesis.getVoices();
+
+    if (!voices.length) {
+        return null;
+    }
+
+    // Preferred voice order: British, American, then Indian English.
+    const preferredNames = [
+        "Google UK English Female",
+        "Microsoft Zira - English (United States)",
+        "Microsoft Heera - English (India)"
+    ];
+
+    for (const name of preferredNames) {
+        const voice = voices.find((item) => item.name === name);
+
+        if (voice) {
+            return voice;
+        }
+    }
+
+    const englishVoices = voices.filter((voice) =>
+        /^en(-|$)/i.test(voice.lang || "")
+    );
+
+    return englishVoices[0] || voices[0] || null;
+}
+
+if ("speechSynthesis" in window) {
+    veloraPreferredSpeechVoice = selectVeloraSpeechVoice();
+
+    window.speechSynthesis.addEventListener(
+        "voiceschanged",
+        () => {
+            veloraPreferredSpeechVoice = selectVeloraSpeechVoice();
+            console.info(
+                "VELORA voice available:",
+                veloraPreferredSpeechVoice?.name || "Browser default"
+            );
+        }
+    );
+}
+
 function speakText(text) {
     if (!speakReplies || !("speechSynthesis" in window)) {
         return;
     }
 
-    window.speechSynthesis.cancel();
+    const speechEngine = window.speechSynthesis;
 
-    // Do not read out source URLs when speaking a search response.
+    speechEngine.cancel();
+
+    // Keep search citations and source URLs out of spoken replies.
     const spokenText = parseSearchReply(text).answer;
+
+    if (!spokenText || !spokenText.trim()) {
+        return;
+    }
+
+    // Retry selection in case Chrome loaded voices after startup.
+    veloraPreferredSpeechVoice =
+        selectVeloraSpeechVoice() || veloraPreferredSpeechVoice;
+
     const utterance = new SpeechSynthesisUtterance(spokenText);
-    utterance.lang = "en-US";
-    utterance.rate = 1;
-    utterance.pitch = 1;
+
+    utterance.voice = veloraPreferredSpeechVoice;
+    utterance.lang =
+        veloraPreferredSpeechVoice?.lang || "en-US";
+
+    // Calm, clear, conversational delivery.
+    utterance.rate = 0.93;
+    utterance.pitch = 1.06;
     utterance.volume = 1;
 
     utterance.onerror = (event) => {
-        console.warn("VELORA speech playback:", event.error);
-        setVoiceStatus("Spoken reply failed. Text chat is still available.");
+        if (event.error !== "canceled" && event.error !== "interrupted") {
+            console.warn("VELORA speech playback:", event.error);
+            setVoiceStatus(
+                "Spoken reply failed. Text chat is still available."
+            );
+        }
     };
 
     utterance.onstart = () => {
@@ -472,10 +542,11 @@ function speakText(text) {
         if (!isListening) {
             setVoiceStatus("Voice features ready.");
         }
+
         updateOrbState();
     };
 
-    window.speechSynthesis.speak(utterance);
+    speechEngine.speak(utterance);
 }
 
 async function sendMessage(rawMessage) {

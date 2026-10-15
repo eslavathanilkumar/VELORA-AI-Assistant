@@ -1,0 +1,210 @@
+
+/* ===== VELORA: LIVING HOLOGRAPHIC ORB ===== */
+
+.orb {
+    isolation: isolate;
+    transform: translateZ(0);
+}
+
+/* Deep, breathing energy surrounding the orb */
+.orb::before {
+    animation: velora-ambient 4s ease-in-out infinite;
+    transform-origin: center;
+    will-change: transform, opacity;
+}
+
+/* Outer energy membrane */
+.orb::after {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    z-index: -1;
+    border: 1px solid rgba(95, 232, 255, 0.28);
+    border-radius: 50%;
+    box-shadow:
+        0 0 25px rgba(48, 190, 255, 0.12),
+        inset 0 0 25px rgba(48, 190, 255, 0.08);
+    pointer-events: none;
+    animation: velora-membrane 7s ease-in-out infinite;
+}
+
+.orb .orb-core {
+    position: relative;
+    animation: velora-core 3.4s ease-in-out infinite;
+    transform-origin: center;
+    will-change: transform, filter;
+}
+
+.orb .orb-core span {
+    animation: velora-symbol 3.4s ease-in-out infinite;
+}
+
+.orb .orb-ring {
+    backface-visibility: hidden;
+    transform-origin: center;
+    will-change: filter;
+    transition: filter 0.4s ease, border-color 0.4s ease;
+}
+
+.orb .ring-one {
+    animation: velora-ring-one 12s linear infinite;
+}
+
+.orb .ring-two {
+    animation: velora-ring-two 16s linear infinite;
+}
+
+.orb .ring-three {
+    animation: velora-ring-three 20s linear infinite;
+}
+
+/* IDLE: slow, intelligent breathing */
+.orb:not(.listening):not(.thinking):not(.speaking)::before {
+    animation: velora-ambient 4s ease-in-out infinite;
+}
+
+/* LISTENING: quick cyan energy response */
+.orb.listening::before {
+    animation: velora-listening 1.15s ease-in-out infinite;
+}
+
+.orb.listening::after {
+    border-color: rgba(90, 245, 255, 0.75);
+    box-shadow: 0 0 38px rgba(65, 220, 255, 0.32);
+    animation-duration: 2s;
+}
+
+.orb.listening .orb-core {
+    animation: velora-listen-core 1s ease-in-out infinite;
+}
+
+.orb.listening .orb-ring {
+    filter: brightness(1.65) drop-shadow(0 0 8px rgba(70, 235, 255, 0.65));
+}
+
+/* THINKING: deep violet-blue processing */
+.orb.thinking::before {
+    background: radial-gradient(
+        circle,
+        rgba(76, 135, 255, 0.4),
+        rgba(133, 74, 255, 0.2) 48%,
+        transparent 73%
+    );
+    animation: velora-thinking 1.8s ease-in-out infinite;
+}
+
+.orb.thinking::after {
+    border-color: rgba(155, 130, 255, 0.7);
+    animation-duration: 2.2s;
+}
+
+.orb.thinking .orb-core {
+    animation: velora-think-core 1.6s ease-in-out infinite;
+}
+
+.orb.thinking .orb-ring {
+    filter: hue-rotate(45deg) brightness(1.45)
+        drop-shadow(0 0 8px rgba(137, 112, 255, 0.5));
+}
+
+/* SPEAKING: lively, rhythmic light */
+.orb.speaking::before {
+    animation: velora-speaking 0.85s ease-in-out infinite;
+}
+
+.orb.speaking::after {
+    border-color: rgba(90, 245, 255, 0.65);
+    animation-duration: 1.4s;
+}
+
+.orb.speaking .orb-core {
+    animation: velora-speak-core 0.8s ease-in-out infinite;
+}
+
+.orb.speaking .orb-ring {
+    filter: brightness(1.7) drop-shadow(0 0 10px rgba(70, 235, 255, 0.65));
+}
+
+/* MOTION */
+@keyframes velora-ambient {
+    0%, 100% { transform: scale(0.92); opacity: 0.55; }
+    50% { transform: scale(1.17); opacity: 1; }
+}
+
+@keyframes velora-membrane {
+    0%, 100% { transform: scale(0.96) rotate(0deg); opacity: 0.4; }
+    50% { transform: scale(1.06) rotate(8deg); opacity: 1; }
+}
+
+@keyframes velora-core {
+    0%, 100% { transform: scale(0.97); filter: brightness(0.94); }
+    50% { transform: scale(1.035); filter: brightness(1.2); }
+}
+
+@keyframes velora-symbol {
+    0%, 100% { opacity: 0.85; }
+    50% { opacity: 1; }
+}
+
+@keyframes velora-ring-one {
+    from { rotate: 0deg; }
+    to { rotate: 360deg; }
+}
+
+@keyframes velora-ring-two {
+    from { rotate: 360deg; }
+    to { rotate: 0deg; }
+}
+
+@keyframes velora-ring-three {
+    from { rotate: 0deg; }
+    to { rotate: -360deg; }
+}
+
+@keyframes velora-listening {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(1.28); opacity: 1; }
+}
+
+@keyframes velora-listen-core {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.045); filter: brightness(1.45); }
+}
+
+@keyframes velora-thinking {
+    0%, 100% { transform: scale(0.91) rotate(0deg); opacity: 0.55; }
+    50% { transform: scale(1.19) rotate(12deg); opacity: 1; }
+}
+
+@keyframes velora-think-core {
+    0%, 100% { transform: scale(0.97); filter: hue-rotate(0deg) brightness(1); }
+    50% { transform: scale(1.04); filter: hue-rotate(55deg) brightness(1.3); }
+}
+
+@keyframes velora-speaking {
+    0%, 100% { transform: scale(1.02); opacity: 0.7; }
+    35% { transform: scale(1.22); opacity: 1; }
+    65% { transform: scale(1.08); opacity: 0.82; }
+}
+
+@keyframes velora-speak-core {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    30% { transform: scale(1.045); filter: brightness(1.4); }
+    60% { transform: scale(1.015); filter: brightness(1.08); }
+    80% { transform: scale(1.035); filter: brightness(1.3); }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .orb::before,
+    .orb::after,
+    .orb .orb-core,
+    .orb .orb-core span,
+    .orb .orb-ring {
+        animation: none !important;
+        transition: none !important;
+        will-change: auto;
+    }
+}
+
+/* ===== END VELORA ORB ===== */

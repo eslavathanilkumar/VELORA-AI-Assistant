@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070B14">
+    <meta name="description" content="VELORA — your private, local AI assistant.">
+    <title>VELORA | Personal Intelligence System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="/" aria-label="VELORA home">
+                <div class="brand-mark" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="brand-copy">
+                    <h2>VELORA</h2>
+                    <span>PERSONAL INTELLIGENCE</span>
+                </div>
+            </a>
+
+            <button id="new-chat" class="new-chat" type="button">
+                <span aria-hidden="true">＋</span> New conversation
+            </button>
+
+            <div class="side-heading">WORKSPACE</div>
+            <button class="nav-item active" type="button">
+                <span class="nav-icon" aria-hidden="true">◈</span>
+                <span>AI Conversation</span>
+                <span class="nav-indicator"></span>
+            </button>
+            <div class="nav-item disabled" aria-disabled="true">
+                <span class="nav-icon" aria-hidden="true">◷</span>
+                <span>Reminders</span>
+                <span class="coming-soon">SOON</span>
+            </div>
+            <div class="nav-item disabled" aria-disabled="true">
+                <span class="nav-icon" aria-hidden="true">✓</span>
+                <span>Tasks</span>
+            </div>
+            <div class="nav-item disabled" aria-disabled="true">
+                <span class="nav-icon" aria-hidden="true">▤</span>
+                <span>Notes</span>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="local-badge">
+                    <span class="privacy-icon" aria-hidden="true">⬡</span>
+                    <div>
+                        <strong>Local AI mode</strong>
+                        <small>Your model runs on this machine</small>
+                    </div>
+                </div>
+                <div class="connection-row">
+                    <span id="connection-indicator" class="status-dot checking"></span>
+                    <span id="connection-status">Checking connection…</span>
+                </div>
+                <div class="sidebar-version">VELORA · LOCAL EDITION</div>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="topbar">
+                <div class="topbar-title">
+                    <span class="eyebrow">PERSONAL INTELLIGENCE SYSTEM</span>
+                    <h1>Command Center</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="system-pill">
+                        <span id="top-status-dot" class="status-dot checking"></span>
+                        <span id="top-status">Connecting to local AI</span>
+                    </div>
+                    <div class="avatar" aria-label="VELORA assistant">V</div>
+                </div>
+            </header>
+
+            <div class="workspace">
+                <section id="welcome" class="welcome">
+                    <div class="welcome-orb" aria-hidden="true">
+                        <div class="orb-ring ring-one"></div>
+                        <div class="orb-ring ring-two"></div>
+                        <div class="orb-ring ring-three"></div>
+                        <div class="orb-core">
+                            <div class="orb-core-inner"></div>
+                        </div>
+                        <span class="orb-particle particle-one"></span>
+                        <span class="orb-particle particle-two"></span>
+                        <span class="orb-particle particle-three"></span>
+                    </div>
+
+                    <div class="welcome-label">
+                        <span class="eyebrow">YOUR PRIVATE AI COMPANION</span>
+                        <span class="label-line"></span>
+                    </div>
+                    <h2>Think clearly.<br><span>Move intelligently.</span></h2>
+                    <p class="welcome-description">
+                        I'm VELORA. Ask a question, explore an idea,
+                        or let me help you plan your next move.
+                    </p>
+
+                    <div class="suggestions-heading">QUICK START <span>Choose a prompt</span></div>
+                    <div class="suggestions">
+                        <button class="suggestion" type="button"
+                            data-prompt="Help me plan a productive day with realistic priorities.">
+                            <span class="suggestion-icon">◷</span>
+                            <span class="suggestion-copy">
+                                <strong>Plan my day</strong>
+                                <small>Create a practical daily schedule</small>
+                            </span>
+                            <span class="suggestion-arrow">↗</span>
+                        </button>
+                        <button class="suggestion" type="button"
+                            data-prompt="Help me turn my current goals into a prioritized action plan.">
+                            <span class="suggestion-icon">⌘</span>
+                            <span class="suggestion-copy">
+                                <strong>Organize my goals</strong>
+                                <small>Turn ideas into clear next steps</small>
+                            </span>
+                            <span class="suggestion-arrow">↗</span>
+                        </button>
+                        <button class="suggestion" type="button"
+                            data-prompt="Explain how local AI models work and how Ollama runs them on my computer.">
+                            <span class="suggestion-icon">◇</span>
+                            <span class="suggestion-copy">
+                                <strong>Explore local AI</strong>
+                                <small>Understand the technology</small>
+                            </span>
+                            <span class="suggestion-arrow">↗</span>
+                        </button>
+                        <button class="suggestion" type="button"
+                            data-prompt="Guide me through a focused 25-minute work session.">
+                            <span class="suggestion-icon">◎</span>
+                            <span class="suggestion-copy">
+                                <strong>Start a focus session</strong>
+                                <small>Work with fewer distractions</small>
+                            </span>
+                            <span class="suggestion-arrow">↗</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section id="messages" class="messages" aria-live="polite"
+                    aria-label="Conversation messages"></section>
+            </div>
+
+            <footer class="chat-footer">
+                <form id="chat-form" class="composer">
+                    <div class="composer-top">
+                        <span class="composer-sparkle" aria-hidden="true">✳</span>
+                        <textarea
+                            id="message-input"
+                            rows="1"
+                            maxlength="4000"
+                            placeholder="Ask VELORA anything…"
+                            aria-label="Message VELORA"
+                        ></textarea>
+                    </div>
+                    <div class="composer-bottom">
+                        <span class="composer-hint">
+                            <span class="keyboard-key">↵</span>
+                            Enter to send · Shift + Enter for a new line
+                        </span>
+                        <button id="send-button" type="submit">
+                            <span>Send message</span>
+                            <span aria-hidden="true">↑</span>
+                        </button>
+                    </div>
+                </form>
+                <p class="disclaimer">
+                    <span aria-hidden="true">◇</span>
+                    VELORA uses a local AI model. Verify important information.
+                </p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

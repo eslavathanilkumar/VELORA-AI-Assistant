@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+    <meta name="description" content="VELORA personal intelligence assistant">
+    <title>VELORA | Personal Intelligence System</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="/" aria-label="VELORA home">
+                <span class="brand-mark">V</span>
+                <span class="brand-copy">
+                    <strong>VELORA</strong>
+                    <small>PERSONAL INTELLIGENCE</small>
+                </span>
+            </a>
+
+            <button id="new-chat" class="new-chat-button" type="button">
+                <span aria-hidden="true">＋</span> New conversation
+            </button>
+
+            <div class="sidebar-section-label">SYSTEM STATUS</div>
+            <div class="status-card">
+                <span id="connection-indicator" class="status-dot checking"></span>
+                <div>
+                    <strong id="connection-status">Checking connection...</strong>
+                    <small>Local AI engine</small>
+                </div>
+            </div>
+
+            <div class="sidebar-note">
+                <span class="note-icon">◇</span>
+                <p>Your personal AI workspace, running with your local model.</p>
+            </div>
+
+            <div class="sidebar-footer">
+                <span class="footer-dot"></span>
+                Built for your workflow
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="topbar">
+                <div>
+                    <div class="topbar-eyebrow">PERSONAL INTELLIGENCE SYSTEM</div>
+                    <h1>VELORA <span class="title-divider">/</span>
+                        <span class="topbar-subtitle">Assistant</span>
+                    </h1>
+                </div>
+                <div class="top-status">
+                    <span id="top-status-dot" class="status-dot checking"></span>
+                    <span id="top-status">Checking local AI...</span>
+                </div>
+            </header>
+
+            <section class="workspace" aria-label="Assistant conversation">
+                <section id="welcome" class="welcome">
+                    <div class="orb" aria-hidden="true">
+                        <div class="orb-ring ring-one"></div>
+                        <div class="orb-ring ring-two"></div>
+                        <div class="orb-ring ring-three"></div>
+                        <div class="orb-core"><span>V</span></div>
+                    </div>
+
+                    <div class="welcome-eyebrow">YOUR PERSONAL INTELLIGENCE</div>
+                    <h2>Intelligence at your <span>command.</span></h2>
+                    <p class="welcome-description">
+                        Think through ideas, solve problems, and get things done.
+                        Start by typing or speaking to VELORA.
+                    </p>
+
+                    <div class="suggestions">
+                        <button class="suggestion" type="button"
+                                data-prompt="Help me plan my priorities for today.">
+                            <span>↗</span>
+                            <span><strong>Plan my day</strong><small>Organize priorities and tasks</small></span>
+                        </button>
+                        <button class="suggestion" type="button"
+                                data-prompt="Explain a difficult technical concept in simple terms.">
+                            <span>⌘</span>
+                            <span><strong>Explain a concept</strong><small>Make complex ideas clearer</small></span>
+                        </button>
+                        <button class="suggestion" type="button"
+                                data-prompt="Give me five useful Python practice exercises for my current skill level.">
+                            <span>⌁</span>
+                            <span><strong>Practice Python</strong><small>Build technical skills</small></span>
+                        </button>
+                        <button class="suggestion" type="button"
+                                data-prompt="Help me brainstorm an AI project I can build using free tools.">
+                            <span>✳</span>
+                            <span><strong>Explore an idea</strong><small>Brainstorm an AI project</small></span>
+                        </button>
+                    </div>
+                </section>
+
+                <section id="messages" class="messages" aria-live="polite"
+                         aria-label="Chat messages" style="display:none"></section>
+            </section>
+
+            <footer class="composer-area">
+                <div class="voice-status-row">
+                    <span id="voice-status" role="status">Voice input ready when supported.</span>
+                    <span class="privacy-label">LOCAL AI CHAT</span>
+                </div>
+
+                <form id="chat-form" class="composer">
+                    <textarea id="message-input" name="message"
+                              placeholder="Message VELORA..."
+                              aria-label="Message VELORA" rows="1"
+                              maxlength="4000"></textarea>
+
+                    <div class="composer-actions">
+                        <div class="voice-controls">
+                            <button id="mic-button" class="icon-button" type="button"
+                                    title="Start voice input" aria-label="Start voice input"
+                                    aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+                                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path>
+                                </svg>
+                                <span id="mic-label">Speak</span>
+                            </button>
+
+                            <button id="speech-toggle" class="icon-button" type="button"
+                                    title="Enable spoken replies" aria-label="Enable spoken replies"
+                                    aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 10v4h4l5 4V6l-5 4H4z"></path>
+                                    <path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"></path>
+                                </svg>
+                                <span id="speech-toggle-label">Voice replies off</span>
+                            </button>
+                        </div>
+
+                        <button id="send-button" class="send-button" type="submit">
+                            <span>Send message</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+                <p class="composer-disclaimer">
+                    AI responses can be inaccurate. Review important information.
+                </p>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

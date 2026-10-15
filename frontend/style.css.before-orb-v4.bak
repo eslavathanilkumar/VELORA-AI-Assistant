@@ -1,0 +1,166 @@
+
+/* ===== VELORA HOLOGRAPHIC POLISH V3 ===== */
+
+/* Ambient energy surrounding the orb */
+.orb::before {
+    inset: 2%;
+    background: radial-gradient(
+        circle,
+        rgba(64, 190, 255, 0.25) 0%,
+        rgba(48, 126, 255, 0.12) 42%,
+        rgba(105, 85, 255, 0.06) 65%,
+        transparent 75%
+    );
+    filter: blur(22px);
+    opacity: 0.85;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* Soft outer holographic energy field */
+.orb::after {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border: 1px solid rgba(101, 231, 245, 0.12);
+    border-radius: 50%;
+    box-shadow:
+        0 0 28px rgba(58, 178, 232, 0.09),
+        inset 0 0 24px rgba(101, 231, 245, 0.07);
+    pointer-events: none;
+    animation: velora-energy-field 6s ease-in-out infinite;
+}
+
+/* Give each ring a clearer, layered holographic edge */
+.orb-ring {
+    backface-visibility: hidden;
+    box-shadow:
+        0 0 10px rgba(101, 231, 245, 0.08),
+        inset 0 0 8px rgba(101, 231, 245, 0.025);
+}
+
+.orb-ring.ring-one {
+    border-color: rgba(101, 231, 245, 0.62);
+    filter: drop-shadow(0 0 4px rgba(101, 231, 245, 0.22));
+}
+
+.orb-ring.ring-two {
+    border-color: rgba(103, 144, 255, 0.48);
+    filter: drop-shadow(0 0 5px rgba(103, 144, 255, 0.2));
+}
+
+.orb-ring.ring-three {
+    border-color: rgba(165, 139, 255, 0.65);
+    box-shadow: 0 0 15px rgba(165, 139, 255, 0.1);
+}
+
+/* Glass-like core with a subtle cyan rim */
+.orb-core {
+    border-color: rgba(101, 231, 245, 0.82);
+    background:
+        radial-gradient(
+            circle at 32% 25%,
+            rgba(74, 143, 190, 0.92),
+            rgba(20, 42, 72, 0.97) 46%,
+            rgba(5, 12, 27, 1) 78%
+        );
+    box-shadow:
+        0 0 22px rgba(58, 178, 232, 0.22),
+        0 0 48px rgba(58, 178, 232, 0.10),
+        inset 0 0 20px rgba(101, 231, 245, 0.15),
+        inset 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.orb-core span {
+    color: #8df4ff;
+    text-shadow:
+        0 0 10px rgba(101, 231, 245, 0.7),
+        0 0 26px rgba(58, 178, 232, 0.4);
+}
+
+/* Listening: responsive cyan energy */
+.orb.listening::before {
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+.orb.listening::after {
+    border-color: rgba(101, 231, 245, 0.38);
+    box-shadow:
+        0 0 30px rgba(101, 231, 245, 0.2),
+        inset 0 0 25px rgba(101, 231, 245, 0.12);
+}
+
+.orb.listening .orb-ring {
+    border-color: rgba(101, 239, 255, 0.88);
+    box-shadow: 0 0 18px rgba(76, 235, 255, 0.2);
+}
+
+.orb.listening .orb-core {
+    box-shadow:
+        0 0 30px rgba(104, 226, 246, 0.55),
+        0 0 70px rgba(48, 159, 255, 0.28),
+        inset 0 0 28px rgba(104, 226, 246, 0.22);
+}
+
+/* Thinking: deeper blue-violet processing field */
+.orb.thinking::before {
+    background: radial-gradient(
+        circle,
+        rgba(103, 144, 255, 0.34),
+        rgba(111, 89, 255, 0.15) 48%,
+        transparent 75%
+    );
+}
+
+.orb.thinking::after {
+    border-color: rgba(133, 143, 255, 0.38);
+    box-shadow: 0 0 30px rgba(103, 144, 255, 0.18);
+}
+
+.orb.thinking .orb-core {
+    border-color: rgba(144, 160, 255, 0.9);
+}
+
+/* Speaking: bright, rhythmic energy */
+.orb.speaking::before {
+    opacity: 1;
+    transform: scale(1.15);
+}
+
+.orb.speaking::after {
+    border-color: rgba(101, 231, 245, 0.32);
+}
+
+.orb.speaking .orb-core {
+    box-shadow:
+        0 0 32px rgba(104, 226, 246, 0.5),
+        0 0 72px rgba(104, 226, 246, 0.24),
+        inset 0 0 26px rgba(104, 226, 246, 0.2);
+}
+
+/* Ambient field animation */
+@keyframes velora-energy-field {
+    0%, 100% {
+        transform: scale(0.96) rotate(0deg);
+        opacity: 0.55;
+    }
+    50% {
+        transform: scale(1.04) rotate(8deg);
+        opacity: 1;
+    }
+}
+
+/* Keep the interface comfortable for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+    .orb,
+    .orb::before,
+    .orb::after,
+    .orb-ring,
+    .orb-core,
+    .orb-core span {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ===== END VELORA HOLOGRAPHIC POLISH V3 ===== */

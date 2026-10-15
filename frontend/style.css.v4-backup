@@ -1,0 +1,156 @@
+
+/* ===== VELORA LIVING HOLOGRAM V4 ===== */
+
+/* Breathing ambient energy */
+.orb::before {
+    animation: velora-breathing-energy 4s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+/* A slowly expanding holographic containment field */
+.orb::after {
+    animation: velora-field-ripple 5s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+/* The central energy core gently breathes */
+.orb .orb-core {
+    animation: velora-core-pulse 3.2s ease-in-out infinite;
+    will-change: box-shadow, filter;
+}
+
+/* Preserve ring rotation while enhancing luminous depth */
+.orb .orb-ring {
+    transition:
+        border-color 0.45s ease,
+        filter 0.45s ease,
+        opacity 0.45s ease;
+}
+
+/* IDLE — calm, continuous energy */
+.orb:not(.listening):not(.thinking):not(.speaking) .orb-core {
+    animation-duration: 3.8s;
+}
+
+/* LISTENING — alert cyan energy */
+.orb.listening::before {
+    animation: velora-listening-energy 1.5s ease-in-out infinite;
+}
+
+.orb.listening .orb-core {
+    animation: velora-listening-core 1.15s ease-in-out infinite;
+}
+
+.orb.listening .orb-ring {
+    filter: brightness(1.3) drop-shadow(0 0 8px rgba(101, 231, 245, 0.42));
+}
+
+/* THINKING — faster blue-violet processing */
+.orb.thinking::before {
+    background: radial-gradient(
+        circle,
+        rgba(95, 140, 255, 0.38),
+        rgba(129, 83, 255, 0.20) 48%,
+        transparent 75%
+    );
+    animation: velora-thinking-energy 1.8s ease-in-out infinite;
+}
+
+.orb.thinking::after {
+    border-color: rgba(144, 132, 255, 0.55);
+    animation-duration: 1.9s;
+}
+
+.orb.thinking .orb-core {
+    animation: velora-thinking-core 1.25s ease-in-out infinite;
+}
+
+.orb.thinking .orb-ring {
+    filter: brightness(1.35) drop-shadow(0 0 9px rgba(132, 116, 255, 0.4));
+}
+
+/* SPEAKING — expressive cyan light pulses */
+.orb.speaking::before {
+    animation: velora-speaking-energy 0.95s ease-in-out infinite;
+}
+
+.orb.speaking .orb-core {
+    animation: velora-speaking-core 0.85s ease-in-out infinite;
+}
+
+.orb.speaking .orb-ring {
+    filter: brightness(1.45) drop-shadow(0 0 10px rgba(80, 225, 255, 0.48));
+}
+
+/* Animation definitions */
+@keyframes velora-breathing-energy {
+    0%, 100% { transform: scale(0.94); opacity: 0.58; }
+    50%      { transform: scale(1.13); opacity: 1; }
+}
+
+@keyframes velora-field-ripple {
+    0%, 100% { transform: scale(0.96); opacity: 0.45; }
+    50%      { transform: scale(1.055); opacity: 0.95; }
+}
+
+@keyframes velora-core-pulse {
+    0%, 100% {
+        box-shadow:
+            0 0 20px rgba(58, 178, 232, 0.20),
+            0 0 42px rgba(58, 178, 232, 0.08),
+            inset 0 0 18px rgba(101, 231, 245, 0.12);
+        filter: brightness(0.96);
+    }
+    50% {
+        box-shadow:
+            0 0 32px rgba(58, 210, 245, 0.42),
+            0 0 65px rgba(58, 178, 232, 0.20),
+            inset 0 0 26px rgba(101, 231, 245, 0.25);
+        filter: brightness(1.15);
+    }
+}
+
+@keyframes velora-listening-energy {
+    0%, 100% { transform: scale(1.02); opacity: 0.72; }
+    50%      { transform: scale(1.22); opacity: 1; }
+}
+
+@keyframes velora-listening-core {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.4); }
+}
+
+@keyframes velora-thinking-energy {
+    0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.55; }
+    50%      { transform: scale(1.17) rotate(7deg); opacity: 1; }
+}
+
+@keyframes velora-thinking-core {
+    0%, 100% { filter: hue-rotate(0deg) brightness(0.95); }
+    50%      { filter: hue-rotate(35deg) brightness(1.35); }
+}
+
+@keyframes velora-speaking-energy {
+    0%, 100% { transform: scale(1.02); opacity: 0.68; }
+    35%      { transform: scale(1.19); opacity: 1; }
+    65%      { transform: scale(1.08); opacity: 0.82; }
+}
+
+@keyframes velora-speaking-core {
+    0%, 100% { filter: brightness(1); }
+    30%      { filter: brightness(1.38); }
+    55%      { filter: brightness(1.08); }
+    75%      { filter: brightness(1.28); }
+}
+
+/* Accessibility: respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .orb::before,
+    .orb::after,
+    .orb .orb-core {
+        animation: none !important;
+        will-change: auto;
+    }
+}
+
+/* ===== END VELORA LIVING HOLOGRAM V4 ===== */

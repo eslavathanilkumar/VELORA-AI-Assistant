@@ -1,12 +1,12 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080d19">
+    <meta name="theme-color" content="#212121">
     <meta name="description" content="VELORA personal intelligence assistant">
-    <title>VELORA | Personal Intelligence System</title>
+    <title>VELORA | Personal Intelligence</title>
     <link rel="stylesheet" href="/static/style.css">
     <script src="/static/app.js" defer></script>
 </head>
@@ -22,37 +22,45 @@
             </a>
 
             <button id="new-chat" class="new-chat-button" type="button">
-                <span aria-hidden="true">＋</span> New conversation
+                <span aria-hidden="true">＋</span>
+                <span>New conversation</span>
             </button>
 
-            <div class="sidebar-section-label">SYSTEM STATUS</div>
-            <div class="status-card">
-                <span id="connection-indicator" class="status-dot checking"></span>
-                <div>
-                    <strong id="connection-status">Checking connection...</strong>
-                    <small>Local AI engine</small>
+            <section class="recent-chats" aria-label="Recent conversations">
+                <div class="sidebar-section-label">RECENT CHATS</div>
+                <div id="recent-chat-list" class="recent-chat-list"></div>
+                <p id="recent-chat-empty" class="recent-chat-empty">
+                    Your conversations will appear here.
+                </p>
+            </section>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-section-label">SYSTEM STATUS</div>
+                <div class="status-card">
+                    <span id="connection-indicator" class="status-dot checking"></span>
+                    <div>
+                        <strong id="connection-status">Checking connection...</strong>
+                        <small>Local AI engine</small>
+                    </div>
                 </div>
-            </div>
 
-            <div class="sidebar-note">
-                <span class="note-icon">◇</span>
-                <p>Your personal AI workspace, running with your local model.</p>
-            </div>
-
-            <div class="sidebar-footer">
-                <span class="footer-dot"></span>
-                Built for your workflow
+                <div class="sidebar-footer">
+                    <span class="footer-dot"></span>
+                    Running on your local AI setup
+                </div>
             </div>
         </aside>
 
         <main class="main-panel">
             <header class="topbar">
                 <div>
-                    <div class="topbar-eyebrow">PERSONAL INTELLIGENCE SYSTEM</div>
-                    <h1>VELORA <span class="title-divider">/</span>
+                    <div class="topbar-eyebrow">YOUR PERSONAL AI ASSISTANT</div>
+                    <h1>
+                        VELORA <span class="title-divider">/</span>
                         <span class="topbar-subtitle">Assistant</span>
                     </h1>
                 </div>
+
                 <div class="top-status">
                     <span id="top-status-dot" class="status-dot checking"></span>
                     <span id="top-status">Checking local AI...</span>
@@ -68,57 +76,82 @@
                         <div class="orb-core"><span>V</span></div>
                     </div>
 
-                    <div class="welcome-eyebrow">YOUR PERSONAL INTELLIGENCE</div>
-                    <h2>Intelligence at your <span>command.</span></h2>
+                    <div class="welcome-eyebrow">
+                        YOUR PERSONAL INTELLIGENCE
+                    </div>
+
+                    <h2>How can I help <span>you today?</span></h2>
+
                     <p class="welcome-description">
-                        Think through ideas, solve problems, and get things done.
-                        Start by typing or speaking to VELORA.
+                        Think through ideas, solve problems, learn something new,
+                        or get things done. Your assistant is ready.
                     </p>
 
                     <div class="suggestions">
                         <button class="suggestion" type="button"
                                 data-prompt="Help me plan my priorities for today.">
-                            <span>↗</span>
-                            <span><strong>Plan my day</strong><small>Organize priorities and tasks</small></span>
+                            <span class="suggestion-icon">↗</span>
+                            <span>
+                                <strong>Plan my day</strong>
+                                <small>Organize priorities and tasks</small>
+                            </span>
                         </button>
+
                         <button class="suggestion" type="button"
                                 data-prompt="Explain a difficult technical concept in simple terms.">
-                            <span>⌘</span>
-                            <span><strong>Explain a concept</strong><small>Make complex ideas clearer</small></span>
+                            <span class="suggestion-icon">⌘</span>
+                            <span>
+                                <strong>Explain a concept</strong>
+                                <small>Make complex ideas clearer</small>
+                            </span>
                         </button>
+
                         <button class="suggestion" type="button"
                                 data-prompt="Give me five useful Python practice exercises for my current skill level.">
-                            <span>⌁</span>
-                            <span><strong>Practice Python</strong><small>Build technical skills</small></span>
+                            <span class="suggestion-icon">⌁</span>
+                            <span>
+                                <strong>Practice Python</strong>
+                                <small>Build your technical skills</small>
+                            </span>
                         </button>
+
                         <button class="suggestion" type="button"
                                 data-prompt="Help me brainstorm an AI project I can build using free tools.">
-                            <span>✳</span>
-                            <span><strong>Explore an idea</strong><small>Brainstorm an AI project</small></span>
+                            <span class="suggestion-icon">✳</span>
+                            <span>
+                                <strong>Explore an idea</strong>
+                                <small>Brainstorm an AI project</small>
+                            </span>
                         </button>
                     </div>
                 </section>
 
-                <section id="messages" class="messages" aria-live="polite"
-                         aria-label="Chat messages" style="display:none"></section>
+                <section id="messages" class="messages"
+                         aria-live="polite"
+                         aria-label="Chat messages"
+                         style="display:none"></section>
             </section>
 
             <footer class="composer-area">
                 <div class="voice-status-row">
-                    <span id="voice-status" role="status">Voice input ready when supported.</span>
+                    <span id="voice-status" role="status">
+                        Voice input ready when supported.
+                    </span>
                     <span class="privacy-label">LOCAL AI CHAT</span>
                 </div>
 
                 <form id="chat-form" class="composer">
                     <textarea id="message-input" name="message"
                               placeholder="Message VELORA..."
-                              aria-label="Message VELORA" rows="1"
-                              maxlength="4000"></textarea>
+                              aria-label="Message VELORA"
+                              rows="1" maxlength="4000"></textarea>
 
                     <div class="composer-actions">
                         <div class="voice-controls">
-                            <button id="mic-button" class="icon-button" type="button"
-                                    title="Start voice input" aria-label="Start voice input"
+                            <button id="mic-button" class="icon-button"
+                                    type="button"
+                                    title="Start voice input"
+                                    aria-label="Start voice input"
                                     aria-pressed="false">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <rect x="9" y="3" width="6" height="12" rx="3"></rect>
@@ -127,8 +160,10 @@
                                 <span id="mic-label">Speak</span>
                             </button>
 
-                            <button id="speech-toggle" class="icon-button" type="button"
-                                    title="Enable spoken replies" aria-label="Enable spoken replies"
+                            <button id="speech-toggle" class="icon-button"
+                                    type="button"
+                                    title="Enable spoken replies"
+                                    aria-label="Enable spoken replies"
                                     aria-pressed="false">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M4 10v4h4l5 4V6l-5 4H4z"></path>
@@ -146,6 +181,7 @@
                         </button>
                     </div>
                 </form>
+
                 <p class="composer-disclaimer">
                     AI responses can be inaccurate. Review important information.
                 </p>
@@ -154,3 +190,4 @@
     </div>
 </body>
 </html>
+```

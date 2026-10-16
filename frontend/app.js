@@ -1,4 +1,4 @@
-
+﻿
 "use strict";
 
 const elements = {
@@ -21,9 +21,12 @@ const elements = {
 };
 
 const STORAGE_KEY = "velora_conversation_v1";
+const CHATS_STORAGE_KEY = "velora_saved_chats_v1";
 const MAX_STORED_MESSAGES = 40;
 
 let conversationHistory = [];
+let savedConversations = [];
+let activeConversationId = null;
 let isSending = false;
 let healthCheckTimer = null;
 let recognition = null;
@@ -200,7 +203,7 @@ function parseSearchReply(reply) {
             const titleFromLine = line
                 .replace(rawUrl, "")
                 .replace(/^\s*(?:\[\d+\]|\d+[.)])\s*/, "")
-                .replace(/[\s\-–—:|]+$/, "")
+                .replace(/[\s\-â€“â€”:|]+$/, "")
                 .trim();
 
             addSource(titleFromLine || pendingTitle, rawUrl);
@@ -270,7 +273,7 @@ function createSourceCards(sources) {
 
         const openIcon = document.createElement("span");
         openIcon.className = "search-source-open";
-        openIcon.textContent = "↗";
+        openIcon.textContent = "â†—";
         openIcon.setAttribute("aria-hidden", "true");
 
         card.append(number, details, openIcon);
@@ -343,6 +346,13 @@ function createMessage(role, text, options = {}) {
 }
 
 function showConversation() {
+    const workspace = document.querySelector(".workspace");
+
+    if (elements.orb && workspace) {
+        workspace.appendChild(elements.orb);
+        elements.orb.classList.add("orb-chat-background");
+    }
+
     if (elements.welcome) {
         elements.welcome.hidden = true;
     }
@@ -353,6 +363,18 @@ function showConversation() {
 }
 
 function showWelcome() {
+    if (elements.orb && elements.welcome) {
+        elements.orb.classList.remove("orb-chat-background");
+
+        const eyebrow = elements.welcome.querySelector(".welcome-eyebrow");
+
+        if (eyebrow) {
+            elements.welcome.insertBefore(elements.orb, eyebrow);
+        } else {
+            elements.welcome.prepend(elements.orb);
+        }
+    }
+
     if (elements.welcome) {
         elements.welcome.hidden = false;
     }
@@ -363,15 +385,127 @@ function showWelcome() {
     }
 }
 
+function createConversationId() {
+    return `velora-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+}
+
+function cleanMessages(messages) {
+    if (!Array.isArray(messages)) {
+        return [];
+    }
+
+    return messages
+        .filter(
+            (item) =>
+                item &&
+                ["user", "assistant"].includes(item.role) &&
+                typeof item.content === "string" &&
+                item.content.trim().length > 0
+        )
+        .map((item) => ({
+            role: item.role,
+            content: item.content.slice(0, 4000),
+        }))
+        .slice(-MAX_STORED_MESSAGES);
+}
+
+function getConversationTitle(messages) {
+    const firstUserMessage = messages.find((item) => item.role === "user");
+
+    if (!firstUserMessage) {
+        return "New conversation";
+    }
+
+    const title = firstUserMessage.content.replace(/\s+/g, " ").trim();
+
+    return title.length > 42 ? `${title.slice(0, 42)}…` : title;
+}
+
+function renderRecentChats() {
+    const list = document.getElementById("recent-chat-list");
+    const emptyMessage = document.getElementById("recent-chat-empty");
+
+    if (!list) {
+        return;
+    }
+
+    list.replaceChildren();
+
+    const sortedChats = [...savedConversations].sort(
+        (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)
+    );
+
+    sortedChats.forEach((chat) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "recent-chat-item";
+        button.textContent = chat.title || "New conversation";
+        button.title = chat.title || "New conversation";
+        button.dataset.chatId = chat.id;
+
+        if (chat.id === activeConversationId) {
+            button.classList.add("active");
+            button.setAttribute("aria-current", "true");
+        }
+
+        button.addEventListener("click", () => {
+            openSavedConversation(chat.id);
+        });
+
+        list.appendChild(button);
+    });
+
+    if (emptyMessage) {
+        emptyMessage.hidden = sortedChats.length > 0;
+    }
+}
+
 function saveConversation() {
     try {
         conversationHistory =
             conversationHistory.slice(-MAX_STORED_MESSAGES);
 
+        if (conversationHistory.length === 0) {
+            if (activeConversationId) {
+                savedConversations = savedConversations.filter(
+                    (chat) => chat.id !== activeConversationId
+                );
+
+                activeConversationId = null;
+                localStorage.setItem(
+                    CHATS_STORAGE_KEY,
+                    JSON.stringify(savedConversations)
+                );
+                renderRecentChats();
+            }
+
+            return;
+        }
+
+        if (!activeConversationId) {
+            activeConversationId = createConversationId();
+        }
+
+        const chat = {
+            id: activeConversationId,
+            title: getConversationTitle(conversationHistory),
+            updatedAt: new Date().toISOString(),
+            messages: [...conversationHistory],
+        };
+
+        savedConversations = [
+            chat,
+            ...savedConversations.filter(
+                (item) => item.id !== activeConversationId
+            ),
+        ].slice(0, 30);
+
         localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(conversationHistory)
+            CHATS_STORAGE_KEY,
+            JSON.stringify(savedConversations)
         );
+
+        renderRecentChats();
     } catch (error) {
         console.warn("VELORA could not save conversation:", error);
         setVoiceStatus(
@@ -380,51 +514,146 @@ function saveConversation() {
     }
 }
 
+function openSavedConversation(id) {
+    if (isSending) {
+        return;
+    }
+
+    const chat = savedConversations.find((item) => item.id === id);
+
+    if (!chat) {
+        return;
+    }
+
+    if (recognition && isListening) {
+        recognition.stop();
+    }
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    activeConversationId = chat.id;
+    conversationHistory = cleanMessages(chat.messages);
+
+    showConversation();
+
+    conversationHistory.forEach((item) => {
+        createMessage(item.role, item.content);
+    });
+
+    renderRecentChats();
+    setVoiceStatus("Conversation reopened.");
+
+    if (elements.input) {
+        elements.input.focus();
+    }
+}
+
+function startNewConversation() {
+    if (isSending) {
+        return;
+    }
+
+    if (recognition && isListening) {
+        recognition.stop();
+    }
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    conversationHistory = [];
+    activeConversationId = null;
+
+    showWelcome();
+    renderRecentChats();
+
+    if (elements.input) {
+        elements.input.value = "";
+        elements.input.style.height = "auto";
+        elements.input.focus();
+    }
+
+    setVoiceStatus("Voice input ready.");
+}
+
 function loadConversation() {
     try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const savedChats = localStorage.getItem(CHATS_STORAGE_KEY);
 
-        if (!saved) {
-            return;
+        if (savedChats) {
+            const parsedChats = JSON.parse(savedChats);
+
+            if (Array.isArray(parsedChats)) {
+                savedConversations = parsedChats
+                    .filter(
+                        (chat) =>
+                            chat &&
+                            typeof chat.id === "string" &&
+                            Array.isArray(chat.messages)
+                    )
+                    .map((chat) => {
+                        const messages = cleanMessages(chat.messages);
+
+                        return {
+                            id: chat.id,
+                            title:
+                                typeof chat.title === "string"
+                                    ? chat.title
+                                    : getConversationTitle(messages),
+                            updatedAt:
+                                typeof chat.updatedAt === "string"
+                                    ? chat.updatedAt
+                                    : new Date().toISOString(),
+                            messages,
+                        };
+                    })
+                    .filter((chat) => chat.messages.length > 0)
+                    .slice(0, 30);
+            }
         }
 
-        const parsed = JSON.parse(saved);
+        // Migrate the previous single-conversation format if necessary.
+        if (savedConversations.length === 0) {
+            const oldSaved = localStorage.getItem(STORAGE_KEY);
 
-        if (!Array.isArray(parsed)) {
-            return;
+            if (oldSaved) {
+                const oldMessages = cleanMessages(JSON.parse(oldSaved));
+
+                if (oldMessages.length > 0) {
+                    savedConversations = [{
+                        id: createConversationId(),
+                        title: getConversationTitle(oldMessages),
+                        updatedAt: new Date().toISOString(),
+                        messages: oldMessages,
+                    }];
+
+                    localStorage.setItem(
+                        CHATS_STORAGE_KEY,
+                        JSON.stringify(savedConversations)
+                    );
+                }
+            }
         }
 
-        conversationHistory = parsed
-            .filter(
-                (item) =>
-                    item &&
-                    ["user", "assistant"].includes(item.role) &&
-                    typeof item.content === "string" &&
-                    item.content.trim().length > 0
-            )
-            .map((item) => ({
-                role: item.role,
-                content: item.content.slice(0, 4000),
-            }))
-            .slice(-MAX_STORED_MESSAGES);
-
-        if (conversationHistory.length > 0) {
-            showConversation();
-
-            conversationHistory.forEach((item) => {
-                createMessage(
-                    item.role === "user" ? "user" : "assistant",
-                    item.content
-                );
-            });
-        }
-    } catch (error) {
-        console.warn("VELORA could not restore conversation:", error);
+        // Start at the welcome screen; previous chats remain in the sidebar.
+        activeConversationId = null;
         conversationHistory = [];
+        showWelcome();
+        renderRecentChats();
+    } catch (error) {
+        console.warn("VELORA could not load saved conversations:", error);
+        savedConversations = [];
+        activeConversationId = null;
+        conversationHistory = [];
+        showWelcome();
+        renderRecentChats();
     }
 }
 
 function setSendingState(sending) {
+
     isSending = sending;
     updateOrbState();
 
@@ -850,39 +1079,8 @@ document.querySelectorAll(".suggestion[data-prompt]").forEach((button) => {
 });
 
 if (elements.newChatButton) {
-    elements.newChatButton.addEventListener("click", () => {
-        if (isSending) {
-            return;
-        }
-
-        if (recognition && isListening) {
-            recognition.stop();
-        }
-
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
-
-        conversationHistory = [];
-
-        try {
-            localStorage.removeItem(STORAGE_KEY);
-        } catch (error) {
-            console.warn("VELORA could not clear saved conversation:", error);
-        }
-
-        showWelcome();
-
-        if (elements.input) {
-            elements.input.value = "";
-            elements.input.style.height = "auto";
-            elements.input.focus();
-        }
-
-        setVoiceStatus("Voice input ready.");
-    });
+    elements.newChatButton.addEventListener("click", startNewConversation);
 }
-
 if (elements.micButton) {
     elements.micButton.addEventListener("click", toggleListening);
 }
@@ -931,5 +1129,7 @@ window.addEventListener("pagehide", () => {
         window.speechSynthesis.cancel();
     }
 });
+
+
 
 

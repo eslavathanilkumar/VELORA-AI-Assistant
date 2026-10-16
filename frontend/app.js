@@ -1,4 +1,3 @@
-﻿
 "use strict";
 
 const elements = {
@@ -152,7 +151,7 @@ function safeHttpUrl(value) {
  * Also supports numbered titles and URLs on the same line.
  */
 function parseSearchReply(reply) {
-    const match = /\bSources\s*:\s*/i.exec(reply);
+    const match = /\b(?:Web search results for:|Sources?\s*:)\s*/i.exec(reply);
 
     if (!match) {
         return { answer: reply, sources: [] };
@@ -1129,7 +1128,3 @@ window.addEventListener("pagehide", () => {
         window.speechSynthesis.cancel();
     }
 });
-
-
-
-

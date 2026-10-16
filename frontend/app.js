@@ -273,7 +273,7 @@ function createSourceCards(sources) {
 
         const openIcon = document.createElement("span");
         openIcon.className = "search-source-open";
-        openIcon.textContent = "â†—";
+        openIcon.textContent = "↗";
         openIcon.setAttribute("aria-hidden", "true");
 
         card.append(number, details, openIcon);

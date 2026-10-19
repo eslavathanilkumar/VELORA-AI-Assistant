@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,7 +22,7 @@
             </a>
 
             <button id="new-chat" class="new-chat-button" type="button">
-                <span aria-hidden="true">＋</span>
+                <span aria-hidden="true">+</span>
                 <span>New conversation</span>
             </button>
 
@@ -108,7 +108,7 @@
 
                         <button class="suggestion" type="button"
                                 data-prompt="Give me five useful Python practice exercises for my current skill level.">
-                            <span class="suggestion-icon">⌁</span>
+                            <span class="suggestion-icon">⌨</span>
                             <span>
                                 <strong>Practice Python</strong>
                                 <small>Build your technical skills</small>
@@ -148,6 +148,20 @@
 
                     <div class="composer-actions">
                         <div class="voice-controls">
+                            <button id="document-button" class="icon-button"
+                                    type="button"
+                                    title="Upload a document for analysis"
+                                    aria-label="Upload a document">
+                                <span aria-hidden="true">＋</span>
+                                <span>Document</span>
+                            </button>
+
+                            <input id="document-input"
+                                   type="file"
+                                   accept=".pdf,.txt,.docx,.csv,.xlsx,.xlsm"
+                                   aria-label="Choose a document to analyze"
+                                   hidden>
+
                             <button id="mic-button" class="icon-button"
                                     type="button"
                                     title="Start voice input"
@@ -190,4 +204,3 @@
     </div>
 </body>
 </html>
-```

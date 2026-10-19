@@ -17,6 +17,8 @@ const elements = {
     speechToggle: document.getElementById("speech-toggle"),
     speechToggleLabel: document.getElementById("speech-toggle-label"),
     voiceStatus: document.getElementById("voice-status"),
+    documentButton: document.getElementById("document-button"),
+    documentInput: document.getElementById("document-input"),
 };
 
 const STORAGE_KEY = "velora_conversation_v1";
@@ -881,6 +883,153 @@ async function sendMessage(rawMessage) {
     }
 }
 
+
+async function analyzeDocument(file, question) {
+    if (!file || isSending) return;
+
+    const allowedExtensions = /\.(pdf|txt|docx|csv|xlsx|xlsm)$/i;
+
+    if (!allowedExtensions.test(file.name)) {
+        createMessage(
+            "assistant",
+            "Unsupported file type. Select a PDF, TXT, DOCX, CSV, XLSX, or XLSM file."
+        );
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        createMessage(
+            "assistant",
+            "The document exceeds the 10 MB limit. Please choose a smaller file."
+        );
+        return;
+    }
+
+    const prompt = question.trim() ||
+        "Summarize this document and identify its key points.";
+
+    const userMessage =
+        `Analyze document: ${file.name}\nQuestion: ${prompt}`;
+
+    showConversation();
+    createMessage("user", userMessage);
+
+    conversationHistory.push({
+        role: "user",
+        content: userMessage,
+    });
+
+    saveConversation();
+    setSendingState(true);
+
+    const typingMessage = createMessage("assistant", "", {
+        typing: true,
+    });
+
+    try {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("question", prompt);
+
+        const response = await fetch("/api/documents/analyze", {
+            method: "POST",
+            body: formData,
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("The server returned an unreadable response.");
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail ||
+                `The server returned HTTP ${response.status}.`
+            );
+        }
+
+        if (
+            typeof data.reply !== "string" ||
+            !data.reply.trim()
+        ) {
+            throw new Error("VELORA received an empty document analysis.");
+        }
+
+        typingMessage.remove();
+
+        const reply = data.reply.trim();
+
+        createMessage("assistant", reply);
+
+        conversationHistory.push({
+            role: "assistant",
+            content: reply,
+        });
+
+        saveConversation();
+        speakText(reply);
+
+        if (elements.documentInput) {
+            elements.documentInput.value = "";
+        }
+
+        if (elements.documentButton) {
+            const label = elements.documentButton.querySelector(
+                "span:last-child"
+            );
+
+            if (label) {
+                label.textContent = "Document";
+            }
+
+            elements.documentButton.title =
+                "Upload a document for analysis";
+        }
+
+        if (elements.input) {
+            elements.input.value = "";
+            elements.input.style.height = "auto";
+        }
+    } catch (error) {
+        typingMessage.remove();
+
+        const lastMessage =
+            conversationHistory[conversationHistory.length - 1];
+
+        if (
+            lastMessage &&
+            lastMessage.role === "user" &&
+            lastMessage.content === userMessage
+        ) {
+            conversationHistory.pop();
+            saveConversation();
+        }
+
+        createMessage(
+            "assistant",
+            `I couldn't analyze that document. ${
+                error.message ||
+                "Please check that VELORA is running."
+            }`
+        );
+
+        console.error(
+            "VELORA document analysis error:",
+            error
+        );
+    } finally {
+        setSendingState(false);
+
+        if (elements.input) {
+            elements.input.focus();
+        }
+
+        checkHealth();
+    }
+}
 function setListeningState(listening) {
     isListening = listening;
     updateOrbState();
@@ -1037,10 +1186,46 @@ function updateSpeechToggle() {
     }
 }
 
+if (elements.documentButton && elements.documentInput) {
+    elements.documentButton.addEventListener("click", () => {
+        if (!isSending) {
+            elements.documentInput.click();
+        }
+    });
+
+    elements.documentInput.addEventListener("change", () => {
+        const file = elements.documentInput.files?.[0];
+
+        if (!file) return;
+
+        const label = elements.documentButton.querySelector(
+            "span:last-child"
+        );
+
+        if (label) {
+            label.textContent =
+                file.name.length > 22
+                    ? `${file.name.slice(0, 19)}...`
+                    : file.name;
+        }
+
+        elements.documentButton.title = file.name;
+
+        setVoiceStatus(`Selected document: ${file.name}`);
+    });
+}
+
 if (elements.form) {
     elements.form.addEventListener("submit", (event) => {
         event.preventDefault();
-        sendMessage(elements.input.value);
+
+        const file = elements.documentInput?.files?.[0];
+
+        if (file) {
+            analyzeDocument(file, elements.input.value);
+        } else {
+            sendMessage(elements.input.value);
+        }
     });
 }
 
@@ -1128,3 +1313,27 @@ window.addEventListener("pagehide", () => {
         window.speechSynthesis.cancel();
     }
 });
+
+/* VELORA_DOCUMENT_PICKER_CAPTURE_FIX */
+document.addEventListener("click", function (event) {
+    const target = event.target;
+    const button = target && target.closest
+        ? target.closest("#document-button")
+        : null;
+
+    if (!button) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const input = document.getElementById("document-input");
+
+    if (!input) {
+        console.error("VELORA: document-input was not found.");
+        return;
+    }
+
+    input.click();
+}, true);

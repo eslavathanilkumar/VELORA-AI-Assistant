@@ -1,5 +1,6 @@
 
 import asyncio
+import os
 from pathlib import Path
 from typing import Literal
 
@@ -21,9 +22,9 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 
 load_dotenv(BASE_DIR / ".env")
 
-APP_NAME = "VELORA | Personal Intelligence System"
-OLLAMA_URL = "http://127.0.0.1:11434"
-OLLAMA_MODEL = "llama3.2:3b"
+APP_NAME = os.getenv("APP_NAME", "VELORA | Personal Intelligence System").strip()
+OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip().rstrip("/")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b").strip()
 
 MAX_MESSAGE_LENGTH = 4000
 MAX_HISTORY_MESSAGES = 20

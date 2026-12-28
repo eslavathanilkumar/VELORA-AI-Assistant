@@ -1,9 +1,49 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
 
+# Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
-.env
-data/*
-!data/.gitkeep
+
+# Runtime data and private certificates
+data/
 *.db
 *.sqlite3
+*.key
+*.pem
+
+# Logs
+*.log
+
+# Backups
+*.bak
+*.backup
+*.backup-*
+frontend-backup-*/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Historical backups and snapshots
+*.before-*
+*.backup.*
+*.previous.*
+*.voice-backup.*
+*.failed-*
+*.pre-*
+__pycache__/
+*.py[cod]
+
+# Local style snapshot
+/frontend/style-current.txt

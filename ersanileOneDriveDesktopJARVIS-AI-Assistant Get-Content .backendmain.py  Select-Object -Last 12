@@ -1,0 +1,32 @@
+warning: in the working copy of 'backend/main.py', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/backend/main.py b/backend/main.py[m
+[1mindex 3c75f12..f74ea88 100644[m
+[1m--- a/backend/main.py[m
+[1m+++ b/backend/main.py[m
+[36m@@ -1,5 +1,6 @@[m
+[31m-[m
+[32m+[m[32m﻿[m
+ import asyncio[m
+[32m+[m[32mimport os[m
+ from pathlib import Path[m
+ from typing import Literal[m
+ [m
+[36m@@ -21,9 +22,9 @@[m [mFRONTEND_DIR = BASE_DIR / "frontend"[m
+ [m
+ load_dotenv(BASE_DIR / ".env")[m
+ [m
+[31m-APP_NAME = "VELORA | Personal Intelligence System"[m
+[31m-OLLAMA_URL = "http://127.0.0.1:11434"[m
+[31m-OLLAMA_MODEL = "llama3.2:3b"[m
+[32m+[m[32mAPP_NAME = os.getenv("APP_NAME", "VELORA | Personal Intelligence System").strip()[m
+[32m+[m[32mOLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip().rstrip("/")[m
+[32m+[m[32mOLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b").strip()[m
+ [m
+ MAX_MESSAGE_LENGTH = 4000[m
+ MAX_HISTORY_MESSAGES = 20[m
+[36m@@ -359,3 +360,5 @@[m [masync def chat(request: ChatRequest):[m
+                 "Please try again."[m
+             )[m
+         }[m
+[41m+[m
+[41m+[m

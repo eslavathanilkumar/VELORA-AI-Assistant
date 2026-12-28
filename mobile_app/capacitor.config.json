@@ -1,0 +1,8 @@
+{
+  "appId": "com.velora.intelligence",
+  "appName": "VELORA",
+  "webDir": "../frontend",
+  "server": {
+    "androidScheme": "https"
+  }
+}

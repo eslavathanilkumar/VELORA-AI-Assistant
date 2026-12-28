@@ -1,206 +1,597 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#212121">
-    <meta name="description" content="VELORA personal intelligence assistant">
-    <title>VELORA | Personal Intelligence</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#040914">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="VELORA futuristic personal intelligence OS for PC and Android">
+    <title>VELORA | Neural Command Center</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/static/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
     <link rel="stylesheet" href="/static/style.css">
     <script src="/static/app.js" defer></script>
 </head>
 <body>
+    <div class="hud-backdrop" aria-hidden="true">
+        <div class="hud-grid"></div>
+        <div class="hud-aurora aurora-a"></div>
+        <div class="hud-aurora aurora-b"></div>
+    </div>
+
+    <div id="sidebar-scrim" class="sidebar-scrim" hidden></div>
+
     <div class="app-shell">
-        <aside class="sidebar">
-            <a class="brand" href="/" aria-label="VELORA home">
-                <span class="brand-mark">V</span>
-                <span class="brand-copy">
-                    <strong>VELORA</strong>
-                    <small>PERSONAL INTELLIGENCE</small>
-                </span>
-            </a>
+        <aside id="sidebar" class="sidebar" aria-label="VELORA navigation">
+            <div class="sidebar-head">
+                <a class="brand" href="/" aria-label="VELORA home">
+                    <span class="brand-mark">
+                        <span>V</span>
+                    </span>
+                    <span class="brand-copy">
+                        <strong>VELORA</strong>
+                        <small>NEURAL OS v2.0</small>
+                    </span>
+                </a>
+                <button id="close-sidebar-btn" class="mobile-only icon-pill" type="button" aria-label="Close menu">✕</button>
+            </div>
 
             <button id="new-chat" class="new-chat-button" type="button">
                 <span aria-hidden="true">+</span>
-                <span>New conversation</span>
+                <span>New Neural Session</span>
             </button>
 
+            <nav class="nav-modules" aria-label="Primary modules">
+                <button class="nav-item active" data-view="core" type="button">
+                    <span class="nav-icon">◈</span>
+                    <span>Neural Core</span>
+                </button>
+                <button class="nav-item" data-view="dashboard" type="button">
+                    <span class="nav-icon">◫</span>
+                    <span>Unified Dashboard</span>
+                </button>
+                <button class="nav-item" data-view="files" type="button">
+                    <span class="nav-icon">◧</span>
+                    <span>File Intelligence</span>
+                </button>
+                <button class="nav-item" data-view="link" type="button">
+                    <span class="nav-icon">⌘</span>
+                    <span>PC ↔ Mobile Link</span>
+                    <span id="nav-link-badge" class="nav-badge">0</span>
+                </button>
+                <button class="nav-item" data-view="security" type="button">
+                    <span class="nav-icon">⛨</span>
+                    <span>Memory & Security</span>
+                </button>
+            </nav>
+
             <section class="recent-chats" aria-label="Recent conversations">
-                <div class="sidebar-section-label">RECENT CHATS</div>
+                <div class="sidebar-section-label">CONVERSATION MEMORY</div>
                 <div id="recent-chat-list" class="recent-chat-list"></div>
                 <p id="recent-chat-empty" class="recent-chat-empty">
-                    Your conversations will appear here.
+                    Persistent sessions across PC and Android appear here.
                 </p>
             </section>
 
             <div class="sidebar-bottom">
-                <div class="sidebar-section-label">SYSTEM STATUS</div>
+                <button id="profile-pill" class="profile-pill" type="button">
+                    <span id="profile-avatar" class="profile-avatar">C</span>
+                    <span class="profile-meta">
+                        <strong id="profile-name">Primary User</strong>
+                        <small id="profile-role">ADMIN • SWITCH / LOCK</small>
+                    </span>
+                </button>
+
                 <div class="status-card">
                     <span id="connection-indicator" class="status-dot checking"></span>
                     <div>
-                        <strong id="connection-status">Checking connection...</strong>
-                        <small>Local AI engine</small>
+                        <strong id="connection-status">Syncing neural core...</strong>
+                        <small id="connection-sub">Ollama + FastAPI</small>
                     </div>
-                </div>
-
-                <div class="sidebar-footer">
-                    <span class="footer-dot"></span>
-                    Running on your local AI setup
                 </div>
             </div>
         </aside>
 
         <main class="main-panel">
             <header class="topbar">
-                <div>
-                    <div class="topbar-eyebrow">YOUR PERSONAL AI ASSISTANT</div>
-                    <h1>
-                        VELORA <span class="title-divider">/</span>
-                        <span class="topbar-subtitle">Assistant</span>
-                    </h1>
+                <div class="topbar-left">
+                    <button id="open-sidebar-btn" class="mobile-only hud-icon-btn" type="button" aria-label="Open navigation">
+                        ☰
+                    </button>
+                    <div>
+                        <div class="topbar-eyebrow">PERSONAL INTELLIGENCE MATRIX</div>
+                        <h1>
+                            VELORA <span class="title-divider">//</span>
+                            <span id="active-view-title" class="topbar-subtitle">Neural Core</span>
+                        </h1>
+                    </div>
                 </div>
 
-                <div class="top-status">
-                    <span id="top-status-dot" class="status-dot checking"></span>
-                    <span id="top-status">Checking local AI...</span>
+                <div class="topbar-right">
+                    <button id="install-app-btn" class="hud-chip-btn accent" type="button" hidden>
+                        ⬇ Install App
+                    </button>
+                    <button id="quick-briefing-btn" class="hud-chip-btn desktop-only" type="button">
+                        ✦ Daily Briefing
+                    </button>
+                    <div class="top-status" title="Local AI & Device Link Status">
+                        <span id="top-status-dot" class="status-dot checking"></span>
+                        <span id="top-status">Initializing...</span>
+                    </div>
                 </div>
             </header>
 
-            <section class="workspace" aria-label="Assistant conversation">
-                <section id="welcome" class="welcome">
-                    <div class="orb" aria-hidden="true">
-                        <div class="orb-ring ring-one"></div>
-                        <div class="orb-ring ring-two"></div>
-                        <div class="orb-ring ring-three"></div>
-                        <div class="orb-core"><span>V</span></div>
-                    </div>
+            <!-- VIEW 1: NEURAL CORE (CHAT + VOICE + RESEARCH) -->
+            <section id="view-core" class="view-panel active" aria-label="Neural Core">
+                <div class="workspace">
+                    <section id="welcome" class="welcome">
+                        <div class="orb" aria-hidden="true">
+                            <canvas id="orb-canvas" width="160" height="160"></canvas>
+                            <div class="orb-ring ring-one"></div>
+                            <div class="orb-ring ring-two"></div>
+                            <div class="orb-ring ring-three"></div>
+                            <div class="orb-core"><span>V</span></div>
+                        </div>
 
-                    <div class="welcome-eyebrow">
-                        YOUR PERSONAL INTELLIGENCE
-                    </div>
+                        <div class="welcome-eyebrow">QUANTUM VOICE &amp; TASK CORE</div>
+                        <h2>What can <span>VELORA</span> help with?</h2>
+                        <p class="welcome-description">
+                            Speak naturally or type to chat, run web research, control your PC &amp; Android phone,
+                            analyze files, or get your daily briefing.
+                        </p>
 
-                    <h2>How can I help <span>you today?</span></h2>
-
-                    <p class="welcome-description">
-                        Think through ideas, solve problems, learn something new,
-                        or get things done. Your assistant is ready.
-                    </p>
-
-                    <div class="suggestions">
-                        <button class="suggestion" type="button"
-                                data-prompt="Help me plan my priorities for today.">
-                            <span class="suggestion-icon">↗</span>
-                            <span>
-                                <strong>Plan my day</strong>
-                                <small>Organize priorities and tasks</small>
-                            </span>
-                        </button>
-
-                        <button class="suggestion" type="button"
-                                data-prompt="Explain a difficult technical concept in simple terms.">
-                            <span class="suggestion-icon">⌘</span>
-                            <span>
-                                <strong>Explain a concept</strong>
-                                <small>Make complex ideas clearer</small>
-                            </span>
-                        </button>
-
-                        <button class="suggestion" type="button"
-                                data-prompt="Give me five useful Python practice exercises for my current skill level.">
-                            <span class="suggestion-icon">⌨</span>
-                            <span>
-                                <strong>Practice Python</strong>
-                                <small>Build your technical skills</small>
-                            </span>
-                        </button>
-
-                        <button class="suggestion" type="button"
-                                data-prompt="Help me brainstorm an AI project I can build using free tools.">
-                            <span class="suggestion-icon">✳</span>
-                            <span>
-                                <strong>Explore an idea</strong>
-                                <small>Brainstorm an AI project</small>
-                            </span>
-                        </button>
-                    </div>
-                </section>
-
-                <section id="messages" class="messages"
-                         aria-live="polite"
-                         aria-label="Chat messages"
-                         style="display:none"></section>
-            </section>
-
-            <footer class="composer-area">
-                <div class="voice-status-row">
-                    <span id="voice-status" role="status">
-                        Voice input ready when supported.
-                    </span>
-                    <span class="privacy-label">LOCAL AI CHAT</span>
-                </div>
-
-                <form id="chat-form" class="composer">
-                    <textarea id="message-input" name="message"
-                              placeholder="Message VELORA..."
-                              aria-label="Message VELORA"
-                              rows="1" maxlength="4000"></textarea>
-
-                    <div class="composer-actions">
-                        <div class="voice-controls">
-                            <button id="document-button" class="icon-button"
-                                    type="button"
-                                    title="Upload a document for analysis"
-                                    aria-label="Upload a document">
-                                <span aria-hidden="true">＋</span>
-                                <span>Document</span>
+                        <div class="mode-pills">
+                            <button id="wake-word-pill" class="mode-pill" type="button" aria-pressed="false">
+                                <span class="pill-dot"></span>
+                                <span>Hey VELORA: Off</span>
                             </button>
-
-                            <input id="document-input"
-                                   type="file"
-                                   accept=".pdf,.txt,.docx,.csv,.xlsx,.xlsm"
-                                   aria-label="Choose a document to analyze"
-                                   hidden>
-
-                            <button id="mic-button" class="icon-button"
-                                    type="button"
-                                    title="Start voice input"
-                                    aria-label="Start voice input"
-                                    aria-pressed="false">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <rect x="9" y="3" width="6" height="12" rx="3"></rect>
-                                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path>
-                                </svg>
-                                <span id="mic-label">Speak</span>
+                            <button id="research-mode-pill" class="mode-pill" type="button" aria-pressed="false">
+                                <span class="pill-dot"></span>
+                                <span>Deep Web Research</span>
                             </button>
-
-                            <button id="speech-toggle" class="icon-button"
-                                    type="button"
-                                    title="Enable spoken replies"
-                                    aria-label="Enable spoken replies"
-                                    aria-pressed="false">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M4 10v4h4l5 4V6l-5 4H4z"></path>
-                                    <path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"></path>
-                                </svg>
-                                <span id="speech-toggle-label">Voice replies off</span>
+                            <button id="platform-badge-pill" class="mode-pill static" type="button">
+                                <span id="device-mode-label">PC NODE</span>
                             </button>
                         </div>
 
-                        <button id="send-button" class="send-button" type="submit">
-                            <span>Send message</span>
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M5 12h14M13 6l6 6-6 6"></path>
-                            </svg>
-                        </button>
-                    </div>
-                </form>
+                        <div class="suggestions">
+                            <button class="suggestion" type="button" data-prompt="Give me my daily briefing">
+                                <span class="suggestion-icon">✦</span>
+                                <span>
+                                    <strong>Daily Briefing</strong>
+                                    <small>Weather, headlines, tasks &amp; PC health</small>
+                                </span>
+                            </button>
 
-                <p class="composer-disclaimer">
-                    AI responses can be inaccurate. Review important information.
-                </p>
-            </footer>
+                            <button class="suggestion" type="button" data-prompt="Research latest breakthroughs in local AI agents">
+                                <span class="suggestion-icon">◎</span>
+                                <span>
+                                    <strong>Deep Web Research</strong>
+                                    <small>Multi-source synthesis with live citations</small>
+                                </span>
+                            </button>
+
+                            <button class="suggestion" type="button" data-prompt="System status and take a screenshot">
+                                <span class="suggestion-icon">⌘</span>
+                                <span>
+                                    <strong>PC Telemetry &amp; Control</strong>
+                                    <small>Open apps, screenshot, media, lock PC</small>
+                                </span>
+                            </button>
+
+                            <button class="suggestion" type="button" data-prompt="Find local file velora">
+                                <span class="suggestion-icon">◧</span>
+                                <span>
+                                    <strong>Local File Intelligence</strong>
+                                    <small>Search &amp; analyze Desktop / Documents</small>
+                                </span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <section id="messages" class="messages" aria-live="polite" aria-label="Chat messages" hidden></section>
+                </div>
+
+                <footer class="composer-area">
+                    <div class="voice-status-row">
+                        <span id="voice-status" role="status">Voice neural link ready. Say "Hey VELORA" or tap Speak.</span>
+                        <span id="memory-indicator" class="privacy-label">PERSISTENT MEMORY ACTIVE</span>
+                    </div>
+
+                    <form id="chat-form" class="composer">
+                        <textarea id="message-input" name="message"
+                                  placeholder="Speak or type any command, question, or web research query..."
+                                  aria-label="Message VELORA" rows="1" maxlength="4000"></textarea>
+
+                        <div class="composer-actions">
+                            <div class="voice-controls">
+                                <button id="document-button" class="icon-button" type="button" title="Analyze uploaded document">
+                                    <span aria-hidden="true">+</span>
+                                    <span>Document</span>
+                                </button>
+                                <input id="document-input" type="file"
+                                       accept=".pdf,.txt,.md,.docx,.csv,.xlsx,.xlsm,.json,.py,.js,.html,.css,.log"
+                                       hidden>
+
+                                <button id="mic-button" class="icon-button voice-primary" type="button" aria-pressed="false">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+                                        <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path>
+                                    </svg>
+                                    <span id="mic-label">Speak</span>
+                                </button>
+
+                                <button id="speech-toggle" class="icon-button active" type="button" aria-pressed="true">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M4 10v4h4l5 4V6l-5 4H4z"></path>
+                                        <path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"></path>
+                                    </svg>
+                                    <span id="speech-toggle-label">Female voice on</span>
+                                </button>
+                            </div>
+
+                            <button id="send-button" class="send-button" type="submit">
+                                <span>Execute</span>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5 12h14M13 6l6 6-6 6"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </footer>
+            </section>
+
+            <!-- VIEW 2: UNIFIED DASHBOARD -->
+            <section id="view-dashboard" class="view-panel scrollable" aria-label="Unified Dashboard" hidden>
+                <div class="hud-container">
+                    <div class="dashboard-grid">
+                        <!-- Daily Briefing Card -->
+                        <article class="hud-card span-2">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">DAILY INTELLIGENCE BRIEFING</span>
+                                    <h2 id="briefing-greeting">Loading Briefing...</h2>
+                                </div>
+                                <div class="card-actions">
+                                    <button id="refresh-briefing-btn" class="hud-chip-btn" type="button">↻ Refresh</button>
+                                    <button id="speak-briefing-btn" class="hud-chip-btn accent" type="button">▶ Speak</button>
+                                </div>
+                            </header>
+                            <div class="briefing-meta">
+                                <span id="briefing-date">--</span>
+                                <span id="briefing-weather">--</span>
+                            </div>
+                            <p id="briefing-summary" class="briefing-summary">Compiling weather, headlines, reminders, and PC telemetry...</p>
+                            <div id="briefing-headlines" class="headline-list"></div>
+                        </article>
+
+                        <!-- PC Telemetry Card -->
+                        <article class="hud-card">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">PC TELEMETRY CORE</span>
+                                    <h3 id="telemetry-host">Workstation</h3>
+                                </div>
+                                <span id="telemetry-ip" class="mono-badge">LAN --</span>
+                            </header>
+                            <div class="telemetry-bars">
+                                <div class="meter-row">
+                                    <div class="meter-label"><span>CPU Load</span><strong id="tel-cpu">0%</strong></div>
+                                    <div class="meter-track"><div id="bar-cpu" class="meter-fill cyan"></div></div>
+                                </div>
+                                <div class="meter-row">
+                                    <div class="meter-label"><span>Memory (RAM)</span><strong id="tel-ram">0%</strong></div>
+                                    <div class="meter-track"><div id="bar-ram" class="meter-fill blue"></div></div>
+                                </div>
+                                <div class="meter-row">
+                                    <div class="meter-label"><span>Disk Storage</span><strong id="tel-disk">0%</strong></div>
+                                    <div class="meter-track"><div id="bar-disk" class="meter-fill violet"></div></div>
+                                </div>
+                            </div>
+                            <div class="telemetry-footer">
+                                <span id="tel-battery">Power: AC</span>
+                                <span id="tel-uptime">Uptime: --</span>
+                            </div>
+                        </article>
+
+                        <!-- Quick Automation Deck -->
+                        <article class="hud-card">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">DESKTOP AUTOMATION</span>
+                                    <h3>Instant Command Deck</h3>
+                                </div>
+                            </header>
+                            <div class="action-matrix">
+                                <button class="matrix-btn" data-auto="screenshot" type="button">📸 Screenshot</button>
+                                <button class="matrix-btn" data-auto="mute" type="button">🔇 Mute Audio</button>
+                                <button class="matrix-btn" data-auto="volume_up" type="button">🔊 Vol +</button>
+                                <button class="matrix-btn" data-auto="volume_down" type="button">🔉 Vol -</button>
+                                <button class="matrix-btn" data-auto="play_pause" type="button">⏯ Play/Pause</button>
+                                <button class="matrix-btn" data-auto="minimize_all" type="button">🗕 Show Desktop</button>
+                                <button class="matrix-btn" data-auto="launch_app" data-target="vscode" type="button">⌨ VS Code</button>
+                                <button class="matrix-btn" data-auto="launch_app" data-target="calculator" type="button">🧮 Calculator</button>
+                                <button class="matrix-btn" data-auto="open_folder" data-target="desktop" type="button">📁 Desktop</button>
+                                <button class="matrix-btn danger" data-auto="lock_pc" type="button">🔒 Lock PC</button>
+                            </div>
+                        </article>
+
+                        <!-- Reminders & Tasks -->
+                        <article class="hud-card">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">MISSION QUEUE</span>
+                                    <h3>Reminders &amp; Tasks</h3>
+                                </div>
+                            </header>
+                            <form id="reminder-form" class="inline-form">
+                                <input id="reminder-input" type="text" placeholder="Add task or reminder..." maxlength="250" required>
+                                <button class="hud-chip-btn accent" type="submit">+ Add</button>
+                            </form>
+                            <div id="reminder-list" class="stack-list"></div>
+                        </article>
+
+                        <!-- Top Processes -->
+                        <article class="hud-card">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">ACTIVE KERNEL TASKS</span>
+                                    <h3>Top Processes</h3>
+                                </div>
+                                <button id="refresh-dashboard-btn" class="hud-chip-btn" type="button">↻ Sync</button>
+                            </header>
+                            <div id="process-list" class="process-list"></div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: FILE INTELLIGENCE -->
+            <section id="view-files" class="view-panel scrollable" aria-label="File Intelligence" hidden>
+                <div class="hud-container">
+                    <div class="dashboard-grid">
+                        <article class="hud-card">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">UPLOAD ANALYZER</span>
+                                    <h3>Analyze Document</h3>
+                                </div>
+                            </header>
+                            <p class="muted-copy">Upload PDF, DOCX, XLSX, CSV, TXT, Markdown, or source code files for instant local AI analysis and follow-up Q&amp;A.</p>
+                            <div class="file-upload-box">
+                                <input id="files-view-input" type="file" accept=".pdf,.txt,.md,.docx,.csv,.xlsx,.xlsm,.json,.py,.js,.html,.css,.log">
+                                <input id="files-view-question" type="text" placeholder="Optional question (e.g. Summarize key risks and totals)">
+                                <button id="files-view-analyze-btn" class="hud-chip-btn accent" type="button">Analyze Uploaded File</button>
+                            </div>
+                            <div id="doc-sessions-list" class="stack-list" style="margin-top:14px;"></div>
+                        </article>
+
+                        <article class="hud-card span-2">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">LOCAL WORKSPACE INDEX</span>
+                                    <h3>Desktop, Documents &amp; Downloads Search</h3>
+                                </div>
+                            </header>
+                            <form id="local-file-search-form" class="inline-form">
+                                <input id="local-file-query" type="text" placeholder="Search files by name (e.g. Prime Vendors, velora, report)...">
+                                <button class="hud-chip-btn accent" type="submit">Scan Files</button>
+                            </form>
+                            <div id="local-files-results" class="stack-list"></div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: PC <-> MOBILE APPLICATION LINK -->
+            <section id="view-link" class="view-panel scrollable" aria-label="PC and Mobile Link" hidden>
+                <div class="hud-container">
+                    <div class="dashboard-grid">
+                        <article class="hud-card">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">ZERO DEVELOPER OPTIONS LINKING</span>
+                                    <h3>Pair Android App</h3>
+                                </div>
+                                <button id="generate-pair-btn" class="hud-chip-btn accent" type="button">⚡ New QR &amp; PIN</button>
+                            </header>
+                            <p class="muted-copy">
+                                Link your Android phone in application form over Wi-Fi — <strong>no USB cable or Developer Options required</strong>.
+                            </p>
+
+                            <div id="firewall-banner" class="firewall-banner" hidden>
+                                <div id="firewall-banner-text">Checking Windows Firewall status for mobile connections...</div>
+                                <button id="fix-firewall-btn" class="hud-chip-btn accent" type="button" hidden>🔓 Allow Mobile Access (Firewall)</button>
+                            </div>
+
+                            <div class="qr-mode-row">
+                                <button id="qr-mode-http" class="hud-chip-btn accent" type="button">Instant Link (HTTP)</button>
+                                <button id="qr-mode-https" class="hud-chip-btn" type="button">Voice + App (HTTPS)</button>
+                            </div>
+
+                            <div id="qr-stage" class="qr-stage">
+                                <img id="pair-qr-img" alt="VELORA Android pairing QR code" hidden>
+                                <div id="pair-pin-display" class="pair-pin">------</div>
+                                <div id="pair-urls" class="pair-urls"></div>
+                            </div>
+
+                            <div id="https-upgrade-box" class="firewall-banner ok" hidden>
+                                <div>Linked on HTTP! Want hands-free live voice mic on Android?</div>
+                                <button id="https-upgrade-btn" class="hud-chip-btn accent" type="button">🎙 Open HTTPS Voice Mode</button>
+                            </div>
+
+                            <ol class="link-steps">
+                                <li>Connect your Android phone to the same Wi-Fi as this PC.</li>
+                                <li>If prompted on PC, click <strong>Allow Mobile Access (Firewall)</strong> once.</li>
+                                <li>Scan the QR code with your phone camera (or enter the 6-digit PIN below).</li>
+                                <li>Tap <strong>Install App</strong> (or Chrome menu → <em>Add to Home screen</em>) to use VELORA as a standalone Android application.</li>
+                            </ol>
+
+                            <form id="manual-pair-form" class="inline-form" style="margin-top:12px;">
+                                <input id="manual-pair-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN on phone...">
+                                <input id="manual-device-name" type="text" placeholder="Device name (e.g. Pixel / Galaxy)" value="Android Phone">
+                                <button class="hud-chip-btn accent" type="submit">Link Device</button>
+                            </form>
+                        </article>
+
+                        <article class="hud-card span-2">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">LIVE DEVICE MESH</span>
+                                    <h3>Connected PC &amp; Android Nodes</h3>
+                                </div>
+                                <button id="refresh-devices-btn" class="hud-chip-btn" type="button">↻ Refresh</button>
+                            </header>
+                            <div id="online-devices-list" class="stack-list"></div>
+
+                            <div class="remote-deck">
+                                <h4>PC ↔ Android Remote Bridge</h4>
+                                <div class="action-matrix">
+                                    <button id="relay-ping-phone" class="matrix-btn" type="button">📳 Ping / Alert Phone</button>
+                                    <button id="relay-speak-phone" class="matrix-btn" type="button">🔊 Speak on Phone</button>
+                                    <button id="relay-url-phone" class="matrix-btn" type="button">🔗 Send URL to Phone</button>
+                                    <button id="relay-clipboard-phone" class="matrix-btn" type="button">📋 Push Clipboard to Phone</button>
+                                    <button id="mobile-call-btn" class="matrix-btn" type="button">📞 Android Call</button>
+                                    <button id="mobile-whatsapp-btn" class="matrix-btn" type="button">💬 Android WhatsApp</button>
+                                    <button id="mobile-maps-btn" class="matrix-btn" type="button">🗺 Android Maps</button>
+                                    <button id="mobile-screenshot-pc" class="matrix-btn" type="button">📸 Capture PC Screen</button>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: MEMORY & SECURITY -->
+            <section id="view-security" class="view-panel scrollable" aria-label="Memory and Security" hidden>
+                <div class="hud-container">
+                    <div class="dashboard-grid">
+                        <!-- Memory Vault -->
+                        <article class="hud-card">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">LONG-TERM MEMORY VAULT</span>
+                                    <h3>Remembered Facts</h3>
+                                </div>
+                            </header>
+                            <form id="memory-form" class="inline-form">
+                                <input id="memory-input" type="text" placeholder="Add fact (e.g. I live in Bengaluru)..." maxlength="500" required>
+                                <button class="hud-chip-btn accent" type="submit">Store</button>
+                            </form>
+                            <div id="memory-list" class="stack-list"></div>
+                        </article>
+
+                        <!-- Multi-User & Preferences -->
+                        <article class="hud-card">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">MULTI-USER &amp; GUARDRAILS</span>
+                                    <h3>Profile &amp; Security Policy</h3>
+                                </div>
+                            </header>
+                            <form id="prefs-form" class="prefs-form">
+                                <label>
+                                    <span>Display Name</span>
+                                    <input id="pref-display-name" type="text" placeholder="Commander">
+                                </label>
+                                <label>
+                                    <span>Briefing City</span>
+                                    <input id="pref-city" type="text" placeholder="auto or city name">
+                                </label>
+                                <label>
+                                    <span>Set / Change Profile PIN (4+ chars, blank removes lock)</span>
+                                    <input id="pref-new-pin" type="password" placeholder="Optional PIN or password">
+                                </label>
+                                <label class="toggle-row">
+                                    <input id="pref-safe-mode" type="checkbox" checked>
+                                    <span>Safe Mode (confirm before locking PC)</span>
+                                </label>
+                                <div class="prefs-actions">
+                                    <button class="hud-chip-btn accent" type="submit">Save Security Policy</button>
+                                    <button id="open-auth-modal-btn" class="hud-chip-btn" type="button">Switch / Add User</button>
+                                </div>
+                            </form>
+                        </article>
+
+                        <!-- Paired Devices & Audit Log -->
+                        <article class="hud-card span-2">
+                            <header class="card-head">
+                                <div>
+                                    <span class="card-eyebrow">ACCESS CONTROL &amp; AUDIT TRAIL</span>
+                                    <h3>Authorized Devices &amp; Security Logs</h3>
+                                </div>
+                                <button id="refresh-security-btn" class="hud-chip-btn" type="button">↻ Refresh</button>
+                            </header>
+                            <div class="split-two">
+                                <div>
+                                    <h4 class="sub-heading">Paired Devices</h4>
+                                    <div id="paired-devices-table" class="stack-list"></div>
+                                </div>
+                                <div>
+                                    <h4 class="sub-heading">Recent Security Audit Log</h4>
+                                    <div id="audit-log-list" class="stack-list"></div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mobile Bottom Navigation Dock -->
+            <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+                <button class="mob-nav-btn active" data-view="core" type="button">
+                    <span>◈</span><small>Core</small>
+                </button>
+                <button class="mob-nav-btn" data-view="dashboard" type="button">
+                    <span>◫</span><small>Dash</small>
+                </button>
+                <button class="mob-nav-btn" data-view="files" type="button">
+                    <span>◧</span><small>Files</small>
+                </button>
+                <button class="mob-nav-btn" data-view="link" type="button">
+                    <span>⌘</span><small>Link</small>
+                </button>
+                <button class="mob-nav-btn" data-view="security" type="button">
+                    <span>⛨</span><small>Vault</small>
+                </button>
+            </nav>
         </main>
+    </div>
+
+    <!-- Multi-User Auth & Mobile Pairing Modal -->
+    <div id="auth-modal" class="hud-modal" hidden>
+        <div class="hud-modal-card">
+            <header class="card-head">
+                <div>
+                    <span class="card-eyebrow">DEVICE LINK &amp; USER ACCESS</span>
+                    <h3>Link Device or Sign In</h3>
+                </div>
+                <button id="close-auth-modal" class="icon-pill" type="button">✕</button>
+            </header>
+            <form id="modal-pair-form" class="prefs-form" style="margin-bottom:12px;">
+                <div class="card-eyebrow">PAIR PHONE WITH 6-DIGIT PIN FROM PC</div>
+                <input id="modal-pair-code" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit pairing PIN (from PC Link tab)" required>
+                <input id="modal-pair-name" type="text" placeholder="Device name (e.g. My Android)" value="Android Phone">
+                <button class="hud-chip-btn accent" type="submit">⚡ Link Phone to PC</button>
+            </form>
+            <hr class="hud-divider">
+            <div id="user-profiles-list" class="user-profiles-grid"></div>
+            <form id="login-form" class="prefs-form" style="margin-top:12px;">
+                <input id="auth-username" type="text" placeholder="Username" required>
+                <input id="auth-password" type="password" placeholder="PIN / Password (leave blank if none)">
+                <button class="hud-chip-btn accent" type="submit">Sign In</button>
+            </form>
+            <hr class="hud-divider">
+            <form id="register-form" class="prefs-form">
+                <div class="card-eyebrow">CREATE NEW USER ACCOUNT</div>
+                <input id="reg-username" type="text" placeholder="New username (e.g. alex)" required>
+                <input id="reg-display" type="text" placeholder="Display name (e.g. Alex)">
+                <input id="reg-password" type="password" placeholder="PIN / Password (4+ chars, optional)">
+                <button class="hud-chip-btn" type="submit">+ Create Profile</button>
+            </form>
+        </div>
     </div>
 </body>
 </html>
